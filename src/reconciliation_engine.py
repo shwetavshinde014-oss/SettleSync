@@ -1,26 +1,5 @@
-
-"""
-SettleSync - Digital Payment Settlement Reconciliation Engine
-
-Features:
-- Payment and settlement matching
-- Split settlement support
-- Successful refund calculations
-- Gateway fee calculations
-- Failed payment retry handling
-- Unmatched payment and bank credit detection
-- Discrepancy identification
-- Duplicate and data-quality checks
-- Reconciliation summary metrics
-"""
-
 import re
 import pandas as pd
-
-
-# ---------------------------------------------------------
-# 1. REQUIRED DATA COLUMNS
-# ---------------------------------------------------------
 
 REQUIRED_COLUMNS = {
     "orders": [
@@ -57,11 +36,6 @@ REQUIRED_COLUMNS = {
     ]
 }
 
-
-# ---------------------------------------------------------
-# 2. REFERENCE NORMALIZATION
-# ---------------------------------------------------------
-
 def normalize_reference(value):
     """
     Standardize gateway and settlement references.
@@ -79,12 +53,7 @@ def normalize_reference(value):
         "",
         str(value).upper().strip()
     )
-
-
-# ---------------------------------------------------------
-# 3. DATA VALIDATION
-# ---------------------------------------------------------
-
+    
 def validate_data(data):
     """
     Validate input datasets, required columns,
@@ -114,7 +83,7 @@ def validate_data(data):
                 f"{missing_columns}"
             )
 
-        # Remove exact duplicate rows
+       
         original_count = len(df)
 
         df = df.drop_duplicates().copy()
@@ -130,7 +99,7 @@ def validate_data(data):
 
         cleaned[name] = df
 
-    # Convert monetary and numeric columns
+    
     numeric_columns = {
         "orders": ["order_amount"],
         "payments": ["attempt_no", "payment_amount"],
@@ -162,7 +131,7 @@ def validate_data(data):
                     "count": invalid_count
                 })
 
-    # Check duplicate identifiers
+ 
     id_columns = {
         "orders": "order_id",
         "payments": "payment_id",
@@ -183,7 +152,6 @@ def validate_data(data):
                 "count": len(duplicates)
             })
 
-    # Check missing identifiers
     for name, column in id_columns.items():
 
         missing_count = int(
@@ -197,7 +165,7 @@ def validate_data(data):
                 "count": missing_count
             })
 
-    # Stop if numeric values are invalid
+   
     for name, columns in numeric_columns.items():
 
         if cleaned[name][columns].isna().any().any():
@@ -206,7 +174,6 @@ def validate_data(data):
                 "Please correct them before reconciliation."
             )
 
-    # Validate negative monetary values
     monetary_columns = {
         "orders": ["order_amount"],
         "payments": ["payment_amount"],
@@ -235,11 +202,6 @@ def validate_data(data):
 
     return cleaned, pd.DataFrame(issues)
 
-
-# ---------------------------------------------------------
-# 4. MAIN RECONCILIATION ENGINE
-# ---------------------------------------------------------
-
 def reconcile_payments(
     data,
     gateway_fee_rate=0.02,
@@ -265,17 +227,12 @@ def reconcile_payments(
             "Tolerance cannot be negative."
         )
 
-    # Validate and clean input data
     frames, quality_issues = validate_data(data)
 
     orders = frames["orders"].copy()
     payments = frames["payments"].copy()
     refunds = frames["refunds"].copy()
     settlements = frames["settlements"].copy()
-
-    # -----------------------------------------------------
-    # 4.1 Normalize references and statuses
-    # -----------------------------------------------------
 
     payments["normalized_ref"] = (
         payments["gateway_ref"].map(normalize_reference)
@@ -308,10 +265,6 @@ def reconcile_payments(
         .str.strip()
     )
 
-    # -----------------------------------------------------
-    # 4.2 Separate successful and failed payment attempts
-    # -----------------------------------------------------
-
     successful = payments[
         payments["payment_status"] == "SUCCESS"
     ].copy()
@@ -320,7 +273,6 @@ def reconcile_payments(
         payments["payment_status"] == "FAILED"
     ].copy()
 
-    # Flag unknown payment statuses
     known_statuses = ["SUCCESS", "FAILED", "PENDING"]
 
     unknown_status = payments[
@@ -336,10 +288,6 @@ def reconcile_payments(
                 "count": len(unknown_status)
             }])
         ], ignore_index=True)
-
-    # -----------------------------------------------------
-    # 4.3 Process successful refunds
-    # -----------------------------------------------------
 
     successful_refunds = refunds[
         refunds["refund_status"] == "SUCCESS"
@@ -357,7 +305,6 @@ def reconcile_payments(
         .fillna(0.0)
     )
 
-    # Detect refunds linked to unknown payments
     unknown_refunds = successful_refunds[
         ~successful_refunds["payment_id"].isin(
             payments["payment_id"]
@@ -374,7 +321,6 @@ def reconcile_payments(
             }])
         ], ignore_index=True)
 
-    # Detect refunds greater than original payment
     excessive_refunds = successful[
         successful["refund_amount"] >
         successful["payment_amount"]
@@ -390,10 +336,6 @@ def reconcile_payments(
             }])
         ], ignore_index=True)
 
-    # -----------------------------------------------------
-    # 4.4 Calculate expected settlement
-    # -----------------------------------------------------
-
     successful["expected_fee"] = (
         successful["payment_amount"]
         * gateway_fee_rate
@@ -404,10 +346,6 @@ def reconcile_payments(
         - successful["expected_fee"]
         - successful["refund_amount"]
     ).round(2)
-
-    # -----------------------------------------------------
-    # 4.5 Detect multiple successful captures
-    # -----------------------------------------------------
 
     multiple_captures = (
         successful.groupby("order_id")
@@ -426,10 +364,6 @@ def reconcile_payments(
             }])
         ], ignore_index=True)
 
-    # -----------------------------------------------------
-    # 4.6 Select credited bank settlements
-    # -----------------------------------------------------
-
     credited = settlements[
         settlements["bank_status"] == "CREDITED"
     ].copy()
@@ -438,27 +372,16 @@ def reconcile_payments(
         settlements["bank_status"] == "PENDING"
     ].copy()
 
-    # -----------------------------------------------------
-    # 4.7 Group settlements by normalized reference
-    # -----------------------------------------------------
-
-    # Supports split settlements
     bank_groups = {
         ref: group
         for ref, group in credited.groupby("normalized_ref")
         if ref
     }
 
-    # Keep blank payment references so they are
-    # classified as unmatched instead of silently omitted.
     payment_groups = {
         ref: group
         for ref, group in successful.groupby("normalized_ref")
     }
-
-    # -----------------------------------------------------
-    # 4.8 Match payments with bank settlements
-    # -----------------------------------------------------
 
     transaction_results = []
     reference_results = []
@@ -472,7 +395,6 @@ def reconcile_payments(
             2
         )
 
-        # Blank references cannot be matched
         bank_group = (
             bank_groups.get(ref)
             if ref
@@ -487,8 +409,6 @@ def reconcile_payments(
 
         else:
 
-            # Add all credits with this reference.
-            # This handles split settlements.
             received_total = round(
                 bank_group["net_amount"].sum(),
                 2
@@ -517,8 +437,6 @@ def reconcile_payments(
             2
         )
 
-        # Allocate received bank amount proportionally
-        # to payment records sharing the same reference.
         payment_base = group["payment_amount"].sum()
 
         for _, payment in group.iterrows():
@@ -582,9 +500,6 @@ def reconcile_payments(
             "status": status
         })
 
-    # -----------------------------------------------------
-    # 4.9 Convert results into DataFrames
-    # -----------------------------------------------------
 
     transaction_results = pd.DataFrame(
         transaction_results
@@ -594,9 +509,7 @@ def reconcile_payments(
         reference_results
     )
 
-    # -----------------------------------------------------
-    # 4.10 Identify unmatched bank credits
-    # -----------------------------------------------------
+    
 
     matched_refs = set(payment_groups.keys())
 
@@ -609,19 +522,14 @@ def reconcile_payments(
         )
     ].copy()
 
-    # -----------------------------------------------------
-    # 4.11 Identify orders without successful payments
-    # -----------------------------------------------------
-
+  
     orders_without_capture = orders[
         ~orders["order_id"].isin(
             successful["order_id"]
         )
     ].copy()
 
-    # -----------------------------------------------------
-    # 4.12 Calculate reconciliation metrics
-    # -----------------------------------------------------
+ 
 
     if not reference_results.empty:
 
@@ -682,9 +590,7 @@ def reconcile_payments(
         2
     )
 
-    # -----------------------------------------------------
-    # 4.13 Summary
-    # -----------------------------------------------------
+    
 
     summary = {
 
@@ -724,8 +630,8 @@ def reconcile_payments(
 
         "actual_bank_credits": received_total,
 
-        # Includes unmatched bank credits.
-        # Review unmatched_bank separately when interpreting it.
+       
+       
         "overall_variance": round(
             received_total - expected_total,
             2
@@ -736,10 +642,7 @@ def reconcile_payments(
         "tolerance": tolerance
     }
 
-    # -----------------------------------------------------
-    # 4.14 Return all reconciliation outputs
-    # -----------------------------------------------------
-
+   
     return {
 
         "transactions": transaction_results,
