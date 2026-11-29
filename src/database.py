@@ -1,16 +1,5 @@
 
-"""
-SettleSync - SQLite Database Module
 
-Features:
-- SQLite database initialization
-- Save reconciliation runs
-- Store transaction results
-- Store unmatched bank credit exceptions
-- Retrieve reconciliation history
-- Retrieve historical transactions and exceptions
-- Safe NumPy/Pandas value conversion
-"""
 
 import sqlite3
 import json
