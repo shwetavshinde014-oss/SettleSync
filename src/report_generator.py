@@ -1,9 +1,4 @@
 
-"""
-SettleSync - Report Generator
-
-Generates downloadable Excel and PDF reconciliation reports.
-"""
 
 from io import BytesIO
 
@@ -31,9 +26,7 @@ from reportlab.platypus import (
 )
 
 
-# =========================================================
-# 1. EXCEL REPORT GENERATOR
-# =========================================================
+
 
 def generate_excel_report(result, data):
     """
@@ -77,7 +70,7 @@ def generate_excel_report(result, data):
 
             worksheet = writer.sheets[sheet_name]
 
-            # Style header
+            
             for cell in worksheet[1]:
 
                 cell.font = Font(
@@ -95,7 +88,7 @@ def generate_excel_report(result, data):
                     horizontal="center"
                 )
 
-            # Style data cells
+            
             for row in worksheet.iter_rows(min_row=2):
 
                 for cell in row:
@@ -109,7 +102,7 @@ def generate_excel_report(result, data):
                         vertical="center"
                     )
 
-            # Automatically adjust column widths
+            
             for column_cells in worksheet.columns:
 
                 max_length = 0
@@ -138,9 +131,6 @@ def generate_excel_report(result, data):
     return output.getvalue()
 
 
-# =========================================================
-# 2. PDF REPORT GENERATOR
-# =========================================================
 
 def generate_pdf_report(result):
     """
@@ -195,9 +185,6 @@ def generate_pdf_report(result):
 
     summary = result["summary"]
 
-    # -----------------------------------------------------
-    # REPORT TITLE
-    # -----------------------------------------------------
 
     story.append(
         Paragraph("SettleSync", title_style)
@@ -219,11 +206,7 @@ def generate_pdf_report(result):
 
     story.append(Spacer(1, 12))
 
-    # -----------------------------------------------------
-    # SUMMARY TABLE
-    # -----------------------------------------------------
-
-    story.append(
+   
         Paragraph(
             "1. Reconciliation Summary",
             section_style
@@ -305,10 +288,7 @@ def generate_pdf_report(result):
 
     story.append(summary_table)
 
-    # -----------------------------------------------------
-    # REFERENCE RESULTS
-    # -----------------------------------------------------
-
+ 
     story.append(
         Paragraph(
             "2. Reference-Level Reconciliation",
@@ -400,10 +380,7 @@ def generate_pdf_report(result):
             )
         )
 
-    # -----------------------------------------------------
-    # EXCEPTION ANALYSIS
-    # -----------------------------------------------------
-
+   
     story.append(PageBreak())
 
     story.append(
@@ -491,9 +468,7 @@ def generate_pdf_report(result):
             )
         )
 
-    # -----------------------------------------------------
-    # DATA QUALITY
-    # -----------------------------------------------------
+  
 
     story.append(
         Paragraph(
@@ -571,9 +546,7 @@ def generate_pdf_report(result):
 
         story.append(quality_table)
 
-    # -----------------------------------------------------
-    # PENDING SETTLEMENTS
-    # -----------------------------------------------------
+   
 
     story.append(
         Paragraph(
@@ -591,9 +564,7 @@ def generate_pdf_report(result):
         )
     )
 
-    # -----------------------------------------------------
-    # REPORT FOOTER
-    # -----------------------------------------------------
+   
 
     story.append(Spacer(1, 25))
 
