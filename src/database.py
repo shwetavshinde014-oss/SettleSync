@@ -1,6 +1,3 @@
-
-
-
 import sqlite3
 import json
 
@@ -10,25 +7,11 @@ from numbers import Number
 
 import pandas as pd
 
-
-# =========================================================
-# 1. DATABASE CONFIGURATION
-# =========================================================
-
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 DB_PATH = BASE_DIR / "data" / "settlesync.db"
 
-
-# =========================================================
-# 2. VALUE CONVERSION
-# =========================================================
-
 def convert_value(value):
-    """
-    Convert NumPy and Pandas values into
-    Python-native values for JSON and SQLite.
-    """
 
     if value is None:
         return None
@@ -46,17 +29,11 @@ def convert_value(value):
 
 
 def convert_summary(summary):
-    """Convert summary values into JSON-safe values."""
-
+    
     return {
         str(key): convert_value(value)
         for key, value in summary.items()
     }
-
-
-# =========================================================
-# 3. DATABASE CONNECTION
-# =========================================================
 
 def get_connection():
     """Create and return a SQLite connection."""
@@ -71,11 +48,6 @@ def get_connection():
     connection.execute("PRAGMA foreign_keys = ON")
 
     return connection
-
-
-# =========================================================
-# 4. INITIALIZE DATABASE TABLES
-# =========================================================
 
 def initialize_database():
     """Create database tables if they do not exist."""
@@ -143,11 +115,6 @@ def initialize_database():
 
         connection.close()
 
-
-# =========================================================
-# 5. SAVE RECONCILIATION RESULTS
-# =========================================================
-
 def save_reconciliation(result):
     """
     Save a reconciliation run, its transactions,
@@ -172,13 +139,11 @@ def save_reconciliation(result):
             timespec="seconds"
         )
 
-        # Convert summary into JSON-safe text
         summary_json = json.dumps(
             summary,
             default=convert_value
         )
 
-        # Insert reconciliation summary
         cursor.execute("""
             INSERT INTO reconciliation_runs (
                 run_date,
@@ -209,10 +174,6 @@ def save_reconciliation(result):
         ))
 
         run_id = cursor.lastrowid
-
-        # -------------------------------------------------
-        # SAVE TRANSACTION RESULTS
-        # -------------------------------------------------
 
         transactions = result["transactions"]
 
@@ -246,10 +207,6 @@ def save_reconciliation(result):
                     float(row["allocated_received_net"]),
                     str(row["status"])
                 ))
-
-        # -------------------------------------------------
-        # SAVE UNMATCHED BANK CREDITS
-        # -------------------------------------------------
 
         unmatched = result["unmatched_bank"]
 
@@ -290,11 +247,6 @@ def save_reconciliation(result):
 
         connection.close()
 
-
-# =========================================================
-# 6. FETCH RECONCILIATION HISTORY
-# =========================================================
-
 def get_reconciliation_history():
     """Retrieve all saved reconciliation runs."""
 
@@ -331,11 +283,6 @@ def get_reconciliation_history():
     finally:
 
         connection.close()
-
-
-# =========================================================
-# 7. FETCH TRANSACTIONS FOR A RUN
-# =========================================================
 
 def get_run_transactions(run_id):
     """Retrieve transaction records for a selected run."""
@@ -374,11 +321,6 @@ def get_run_transactions(run_id):
 
         connection.close()
 
-
-# =========================================================
-# 8. FETCH EXCEPTIONS FOR A RUN
-# =========================================================
-
 def get_run_exceptions(run_id):
     """Retrieve unmatched bank credit exceptions."""
 
@@ -411,11 +353,6 @@ def get_run_exceptions(run_id):
     finally:
 
         connection.close()
-
-
-# =========================================================
-# 9. GET A SINGLE RECONCILIATION SUMMARY
-# =========================================================
 
 def get_run_summary(run_id):
     """Retrieve the saved JSON summary for a run."""
