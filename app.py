@@ -353,7 +353,7 @@ with st.sidebar:
     st.caption("Currency: INR")
     st.caption("Storage: SQLite database")
 
-    if st.button("Refresh Dashboard", use_container_width=True):
+    if st.button("Refresh Dashboard", width="stretch"):
         st.rerun()
 
 
@@ -428,18 +428,20 @@ except Exception as error:
 
 
 
+<<<<<<< HEAD
+=======
+try:
+    # Generate report files once per script run, after reconciliation.
+    excel_report = generate_excel_report(result, data)
+    pdf_report = generate_pdf_report(result)
+>>>>>>> 1591dc6 (Fix report downloads and update dashboard)
 
-    excel_report = generate_excel_report(
-        result,
-        data
-    )
-
-    pdf_report = generate_pdf_report(
-        result
-    )
+    if excel_report is None:
+        raise ValueError("Excel report generator returned no file data.")
+    if pdf_report is None:
+        raise ValueError("PDF report generator returned no file data.")
 
 except Exception as error:
-
     st.error(f"Report generation failed: {error}")
     st.stop()
 
@@ -617,7 +619,7 @@ if page == "Overview":
 
             st.plotly_chart(
                 fig,
-                use_container_width=True
+                width="stretch"
             )
 
         else:
@@ -661,7 +663,7 @@ if page == "Overview":
 
         st.plotly_chart(
             fig2,
-            use_container_width=True
+            width="stretch"
         )
 
     st.markdown("---")
@@ -670,7 +672,7 @@ if page == "Overview":
 
     st.dataframe(
         result["references"],
-        use_container_width=True,
+        width="stretch",
         hide_index=True
     )
 
@@ -687,7 +689,7 @@ if page == "Overview":
             data=excel_report,
             file_name="SettleSync_Reconciliation_Report.xlsx",
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            use_container_width=True
+            width="stretch"
         )
 
     with report_col2:
@@ -697,7 +699,7 @@ if page == "Overview":
             data=pdf_report,
             file_name="SettleSync_Reconciliation_Report.pdf",
             mime="application/pdf",
-            use_container_width=True
+            width="stretch"
         )
 
 
@@ -727,7 +729,7 @@ elif page == "Reconciliation":
 
         st.dataframe(
             filtered,
-            use_container_width=True,
+            width="stretch",
             hide_index=True
         )
 
@@ -748,7 +750,7 @@ elif page == "Reconciliation":
 
     st.dataframe(
         result["references"],
-        use_container_width=True,
+        width="stretch",
         hide_index=True
     )
 
@@ -799,7 +801,7 @@ elif page == "Exceptions":
 
         st.dataframe(
             result["unmatched_bank"],
-            use_container_width=True,
+            width="stretch",
             hide_index=True
         )
 
@@ -820,7 +822,7 @@ elif page == "Exceptions":
 
         st.dataframe(
             result["orders_without_capture"],
-            use_container_width=True,
+            width="stretch",
             hide_index=True
         )
 
@@ -836,7 +838,7 @@ elif page == "Exceptions":
 
             st.dataframe(
                 result["quality_issues"],
-                use_container_width=True,
+                width="stretch",
                 hide_index=True
             )
 
@@ -846,7 +848,7 @@ elif page == "Exceptions":
 
         st.dataframe(
             result["pending_settlements"],
-            use_container_width=True,
+            width="stretch",
             hide_index=True
         )
 
@@ -872,7 +874,7 @@ elif page == "Data Explorer":
 
         st.dataframe(
             data["orders"],
-            use_container_width=True,
+            width="stretch",
             hide_index=True
         )
 
@@ -880,7 +882,7 @@ elif page == "Data Explorer":
 
         st.dataframe(
             data["payments"],
-            use_container_width=True,
+            width="stretch",
             hide_index=True
         )
 
@@ -888,7 +890,7 @@ elif page == "Data Explorer":
 
         st.dataframe(
             data["refunds"],
-            use_container_width=True,
+            width="stretch",
             hide_index=True
         )
 
@@ -896,7 +898,7 @@ elif page == "Data Explorer":
 
         st.dataframe(
             data["settlements"],
-            use_container_width=True,
+            width="stretch",
             hide_index=True
         )
 
@@ -956,7 +958,7 @@ elif page == "History":
 
             st.dataframe(
                 history,
-                use_container_width=True,
+                width="stretch",
                 hide_index=True
             )
 
@@ -988,7 +990,7 @@ elif page == "History":
 
                 st.dataframe(
                     selected_transactions,
-                    use_container_width=True,
+                    width="stretch",
                     hide_index=True
                 )
 
@@ -1007,7 +1009,7 @@ elif page == "History":
 
                 st.dataframe(
                     selected_exceptions,
-                    use_container_width=True,
+                    width="stretch",
                     hide_index=True
                 )
 
@@ -1029,3 +1031,5 @@ st.markdown(
     """,
     unsafe_allow_html=True
 )
+
+     
