@@ -206,7 +206,7 @@ def generate_pdf_report(result):
 
     story.append(Spacer(1, 12))
 
-   
+    story.append(
         Paragraph(
             "1. Reconciliation Summary",
             section_style
