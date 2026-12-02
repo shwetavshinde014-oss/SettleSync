@@ -19,9 +19,6 @@ from src.database import (
 )
 
 
-# =========================================================
-# 1. PAGE CONFIGURATION
-# =========================================================
 
 st.set_page_config(
     page_title="SettleSync | Payment Reconciliation",
@@ -34,9 +31,7 @@ BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 
 
-# =========================================================
-# 2. DARK THEME
-# =========================================================
+
 
 st.markdown("""
 <style>
@@ -160,9 +155,6 @@ div.stButton > button:hover {
 """, unsafe_allow_html=True)
 
 
-# =========================================================
-# 3. HELPER FUNCTIONS
-# =========================================================
 
 def money(value):
     return f"₹{float(value):,.2f}"
@@ -250,9 +242,6 @@ def prepare_pending_settlements(data, result):
     return pending
 
 
-# =========================================================
-# 4. INITIALIZE DATABASE
-# =========================================================
 
 try:
     initialize_database()
@@ -262,9 +251,7 @@ except Exception as error:
     st.stop()
 
 
-# =========================================================
-# 5. SIDEBAR
-# =========================================================
+
 
 with st.sidebar:
 
@@ -370,9 +357,7 @@ with st.sidebar:
         st.rerun()
 
 
-# =========================================================
-# 6. LOAD DATASETS
-# =========================================================
+
 
 try:
 
@@ -414,9 +399,7 @@ except Exception as error:
     st.stop()
 
 
-# =========================================================
-# 7. RUN RECONCILIATION
-# =========================================================
+
 
 try:
 
@@ -428,7 +411,7 @@ try:
 
     summary = result["summary"]
 
-    # Make pending settlements available to reports and pages
+    
     result["pending_settlements"] = prepare_pending_settlements(
         data,
         result
@@ -445,12 +428,9 @@ except Exception as error:
     st.stop()
 
 
-# =========================================================
-# 8. GENERATE REPORTS
-# =========================================================
 
 try:
-    # Generate report files once per script run, after reconciliation.
+    
     excel_report = generate_excel_report(result, data)
     pdf_report = generate_pdf_report(result)
 
@@ -464,9 +444,7 @@ except Exception as error:
     st.stop()
 
 
-# =========================================================
-# 9. COMMON HEADER
-# =========================================================
+
 
 st.markdown(
     '<div class="brand">Settle<span>Sync</span></div>',
@@ -495,9 +473,7 @@ st.markdown(
 )
 
 
-# =========================================================
-# 10. OVERVIEW PAGE
-# =========================================================
+
 
 if page == "Overview":
 
@@ -570,7 +546,7 @@ if page == "Overview":
 
     st.markdown("---")
 
-    # SAVE RECONCILIATION
+    
 
     st.subheader("Save Reconciliation")
 
@@ -597,7 +573,7 @@ if page == "Overview":
 
     st.markdown("---")
 
-    # CHARTS
+   
 
     left, right = st.columns(2)
 
@@ -726,9 +702,7 @@ if page == "Overview":
         )
 
 
-# =========================================================
-# 11. RECONCILIATION PAGE
-# =========================================================
+
 
 elif page == "Reconciliation":
 
@@ -803,9 +777,6 @@ elif page == "Reconciliation":
         )
 
 
-# =========================================================
-# 12. EXCEPTIONS PAGE
-# =========================================================
 
 elif page == "Exceptions":
 
@@ -881,9 +852,6 @@ elif page == "Exceptions":
         )
 
 
-# =========================================================
-# 13. DATA EXPLORER PAGE
-# =========================================================
 
 elif page == "Data Explorer":
 
@@ -934,9 +902,7 @@ elif page == "Data Explorer":
         )
 
 
-# =========================================================
-# 14. RECONCILIATION HISTORY PAGE
-# =========================================================
+
 
 elif page == "History":
 
@@ -1054,9 +1020,7 @@ elif page == "History":
         )
 
 
-# =========================================================
-# 15. FOOTER
-# =========================================================
+
 
 st.markdown(
     """
